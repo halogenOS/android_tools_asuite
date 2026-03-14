@@ -341,9 +341,8 @@ impl Cache {
     }
 
     pub fn default_cache_path() -> PathBuf {
-        // Attempt to use $OUT, then /cache and finally fall back to /tmp
-        // /tmp is deleted on reboot on acloud devices
-        let mut cache_dir = std::env::var("OUT").unwrap_or_else(|_| "/cache".to_string());
+        // Attempt to use $OUT, then /data/local/tmp and finally fall back to /tmp
+        let mut cache_dir = std::env::var("OUT").unwrap_or_else(|_| "/data/local/tmp".to_string());
         if !Path::new(&cache_dir).is_dir() {
             cache_dir = "/tmp".to_string();
         }
