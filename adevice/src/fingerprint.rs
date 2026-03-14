@@ -203,7 +203,7 @@ pub fn fingerprint_partitions(
     let filenames: Vec<PathBuf> = partition_names
         .iter()
         .flat_map(|p| WalkDir::new(partition_root.join(p)).follow_links(false))
-        .map(|result| result.expect("Walking directory").path().to_path_buf())
+        .filter_map(|result| result.ok().map(|e| e.path().to_path_buf()))
         .collect();
 
     // Compute digest for each file.
