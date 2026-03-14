@@ -256,7 +256,7 @@ impl Config {
         } else {
             format!("{}/{}", self.src_root()?, out)
         };
-        Ok(format!("{}/{}", cache_dir, format!("adevice-ninja-deps-{}.cache", self.target_product()?)))
+        Ok(format!("{}/adevice-ninja-deps-{}.cache", cache_dir, self.target_product()?))
     }
 
     // Unconditionally write the given byte stream to the cache file
