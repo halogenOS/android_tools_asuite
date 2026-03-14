@@ -250,13 +250,13 @@ impl Config {
     }
 
     fn cache_path(&self) -> Result<String> {
-        Ok([
-            self.src_root()?,
-            self.out_dir(),
-            format!("adevice-ninja-deps-{}.cache", self.target_product()?),
-        ]
-        // TODO(rbraunstein): Fix OS separator.
-        .join("/"))
+        let out = self.out_dir();
+        let cache_dir = if out.starts_with('/') {
+            out
+        } else {
+            format!("{}/{}", self.src_root()?, out)
+        };
+        Ok(format!("{}/{}", cache_dir, format!("adevice-ninja-deps-{}.cache", self.target_product()?)))
     }
 
     // Unconditionally write the given byte stream to the cache file
@@ -296,10 +296,12 @@ fn tracked_files(output: &process::Output) -> Result<Vec<String>> {
 //     innie/target/product/vsoc_x86_64/system/app/BluetoothMidiService/BluetoothMidiService.apk
 //     innie/target/product/vsoc_x86_64/system/app/BookmarkProvider/BookmarkProvider.apk
 //     innie/target/product/vsoc_x86_64/system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk
-// Match any files with target/product as the second and third dir paths and capture
-// everything from 5th path element to the end.
+// Match any files with target/product in the path and capture
+// everything after the device directory.
+// Supports both relative (out/target/product/...) and absolute
+// (/path/to/out/target/product/...) OUT_DIR paths.
 static NINJA_OUT_PATH_MATCHER: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^[^/]+/target/product/[^/]+/(.+)$").expect("regex does not compile")
+    Regex::new(r"(?:^|/)target/product/[^/]+/(.+)$").expect("regex does not compile")
 });
 
 fn strip_product_prefix(path: &str) -> Option<String> {
